@@ -1,6 +1,9 @@
 // PhishGuard Chrome Extension Popup Logic
 
-const API_BASE = 'http://localhost:3000';
+// Default API base endpoint (overridable or fallback to local heuristic engine)
+const API_BASE = (typeof window !== 'undefined' && window.location.origin && window.location.origin.startsWith('http'))
+  ? window.location.origin
+  : 'http://localhost:3000';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const activeUrlEl = document.getElementById('activeUrl');
@@ -25,23 +28,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentTabUrl = tab.url;
         activeUrlEl.textContent = currentTabUrl;
         // Auto scan active tab on popup open
-        analyzeUrl(currentTabUrl);
+        await analyzeUrl(currentTabUrl);
       } else {
         activeUrlEl.textContent = 'Non-scannable internal page';
       }
     } catch (e) {
       activeUrlEl.textContent = 'https://example.com';
+      await analyzeUrl('https://example.com');
     }
   } else {
     currentTabUrl = 'https://example.com';
     activeUrlEl.textContent = currentTabUrl;
+    await analyzeUrl(currentTabUrl);
   }
 
   // 2. Handle Scan Button Click
-  scanBtn.addEventListener('click', () => {
+  scanBtn.addEventListener('click', async () => {
     const target = customUrlInput.value.trim() || currentTabUrl;
     if (target) {
-      analyzeUrl(target);
+      await analyzeUrl(target);
     }
   });
 
@@ -70,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Main Analysis Function
+  // Main Analysis Function with Safe Fetch Error Handling & Local Fallback
   async function analyzeUrl(urlToAnalyze) {
     loadingEl.style.display = 'block';
     resultCard.style.display = 'none';
@@ -82,12 +87,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         body: JSON.stringify({ url: urlToAnalyze })
       });
 
-      if (!response.ok) throw new Error('API server error');
+      if (!response.ok) {
+        throw new Error(`Server returned HTTP ${response.status}`);
+      }
 
       const data = await response.json();
       renderResult(data);
     } catch (err) {
-      // Offline Local Fallback Heuristic
+      console.warn('Backend API connection failed, switching to local heuristic engine:', err.message);
+      // Offline / Unreachable Local Fallback Heuristic
       const fallbackData = performLocalFallbackScan(urlToAnalyze);
       renderResult(fallbackData);
     } finally {

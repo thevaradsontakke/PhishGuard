@@ -64,24 +64,34 @@ export const ExtensionPanel: React.FC = () => {
 </body>
 </html>`,
     popupJs: `// PhishGuard Extension Popup
-const API_BASE = 'http://localhost:3000';
+const API_BASE = (typeof window !== 'undefined' && window.location.origin)
+  ? window.location.origin
+  : 'http://localhost:3000';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab && tab.url) {
     document.getElementById('urlInput').value = tab.url;
-    analyzeUrl(tab.url);
+    await analyzeUrl(tab.url);
   }
 });
 
 async function analyzeUrl(url) {
-  const res = await fetch(\`\${API_BASE}/api/analyze-url\`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url })
-  });
-  const data = await res.json();
-  console.log('Risk Score:', data.riskScore, 'Verdict:', data.verdict);
+  try {
+    const res = await fetch(\`\${API_BASE}/api/analyze-url\`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    if (!res.ok) throw new Error(\`Server returned \${res.status}\`);
+    const data = await res.json();
+    console.log('Risk Score:', data.riskScore, 'Verdict:', data.verdict);
+  } catch (err) {
+    console.warn('API connection failed, using local heuristic fallback:', err.message);
+    // Local heuristic engine fallback
+    const fallback = performLocalScan(url);
+    console.log('Fallback Risk Score:', fallback.riskScore, 'Verdict:', fallback.verdict);
+  }
 }`,
     backgroundJs: `// PhishGuard Service Worker
 chrome.runtime.onInstalled.addListener(() => {

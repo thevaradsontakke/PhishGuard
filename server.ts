@@ -13,6 +13,18 @@ async function startServer() {
 
   app.use(express.json({ limit: '10mb' }));
 
+  // CORS Middleware for extension & cross-origin requests
+  app.use((_req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    if (_req.method === 'OPTIONS') {
+      res.sendStatus(200);
+      return;
+    }
+    next();
+  });
+
   // Initialize Gemini AI Client lazily / server-side
   const getGenAI = () => {
     const apiKey = process.env.GEMINI_API_KEY;
