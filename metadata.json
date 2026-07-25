@@ -1,0 +1,6 @@
+{
+  "name": "Phishing & Malicious URL Detector",
+  "description": "Real-time AI-powered phishing link and email analyzer with heuristic scoring, ML classification, and human-readable explainability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
