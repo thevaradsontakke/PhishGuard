@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PhishGuard Inspector</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      width: 380px;
+      background-color: #f8fafc;
+      color: #0f172a;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      items-center: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background-color: #4f46e5;
+      color: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background-color: #e0e7ff;
+      color: #3730a3;
+      text-transform: uppercase;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .url-display {
+      font-family: monospace;
+      font-size: 12px;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 6px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+    .input-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 8px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #4f46e5;
+    }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #4338ca;
+    }
+    button.secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    button.secondary:hover {
+      background: #e2e8f0;
+    }
+    .result-section {
+      display: none;
+    }
+    .gauge-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .score-number {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .verdict-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .verdict-safe {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .verdict-suspicious {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .verdict-dangerous {
+      background: #ffe4e6;
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+    }
+    .summary-text {
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+    .triggers-list {
+      margin-top: 8px;
+      padding-left: 16px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .triggers-list li {
+      margin-bottom: 4px;
+    }
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .footer-actions button {
+      flex: 1;
+    }
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: #4f46e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">PG</div>
+      <div class="brand-title">PhishGuard</div>
+    </div>
+    <span class="badge">V1.0 Extension</span>
+  </div>
+
+  <div class="card">
+    <span class="label">Current Tab URL</span>
+    <div id="activeUrl" class="url-display">Fetching active tab...</div>
+    
+    <div class="input-group">
+      <input type="text" id="customUrlInput" placeholder="Or paste link here..." />
+      <button id="scanBtn">Scan</button>
+    </div>
+  </div>
+
+  <div id="loading" class="loading-spinner">
+    Analyzing link security signals...
+  </div>
+
+  <div id="resultCard" class="card result-section">
+    <div class="gauge-box">
+      <div id="scoreDisplay" class="score-number">0</div>
+      <div id="verdictBadge" class="verdict-tag">SAFE</div>
+    </div>
+
+    <p id="headlineSummary" class="summary-text"></p>
+
+    <div style="margin-top: 10px;">
+      <span class="label">Detected Security Triggers</span>
+      <ul id="reasonsList" class="triggers-list"></ul>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button id="highlightWebpageBtn" class="secondary">Highlight Page Links</button>
+    <button id="openWebAppBtn">Open Web App</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

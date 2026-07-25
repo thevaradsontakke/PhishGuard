@@ -4,13 +4,14 @@ import { UrlAnalyzer } from './components/UrlAnalyzer';
 import { EmailAnalyzer } from './components/EmailAnalyzer';
 import { BatchAnalyzer } from './components/BatchAnalyzer';
 import { HistoryPanel } from './components/HistoryPanel';
+import { ExtensionPanel } from './components/ExtensionPanel';
 import { JudgePitchDeck } from './components/JudgePitchDeck';
 import { UrlAnalysisResult, EmailAnalysisResult, HistoryItem, SampleBenchmark } from './types';
 import { SAMPLE_BENCHMARKS } from './utils/sampleData';
 import { ShieldCheck, Lock, ExternalLink, Sparkles } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'URL' | 'EMAIL' | 'BATCH' | 'HISTORY'>('URL');
+  const [activeTab, setActiveTab] = useState<'URL' | 'EMAIL' | 'BATCH' | 'HISTORY' | 'EXTENSION'>('URL');
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [isPitchDeckOpen, setIsPitchDeckOpen] = useState<boolean>(false);
   const [samples, setSamples] = useState<SampleBenchmark[]>(SAMPLE_BENCHMARKS);
@@ -99,6 +100,10 @@ export default function App() {
             onClearHistory={() => setHistory([])}
             onSelectItem={handleSelectHistoryItem}
           />
+        )}
+
+        {activeTab === 'EXTENSION' && (
+          <ExtensionPanel />
         )}
       </main>
 

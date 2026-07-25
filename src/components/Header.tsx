@@ -1,9 +1,9 @@
 import React from 'react';
-import { ShieldAlert, Mail, Layers, History, Presentation, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ShieldAlert, Mail, Layers, History, Presentation, Sparkles, Chrome } from 'lucide-react';
 
 interface HeaderProps {
-  activeTab: 'URL' | 'EMAIL' | 'BATCH' | 'HISTORY';
-  setActiveTab: (tab: 'URL' | 'EMAIL' | 'BATCH' | 'HISTORY') => void;
+  activeTab: 'URL' | 'EMAIL' | 'BATCH' | 'HISTORY' | 'EXTENSION';
+  setActiveTab: (tab: 'URL' | 'EMAIL' | 'BATCH' | 'HISTORY' | 'EXTENSION') => void;
   onOpenPitchDeck: () => void;
   onSelectSample: () => void;
 }
@@ -83,6 +83,18 @@ export const Header: React.FC<HeaderProps> = ({
               <History className="w-4 h-4" />
               <span>History</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('EXTENSION')}
+              className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'EXTENSION'
+                  ? 'bg-white text-indigo-600 shadow-sm border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <Chrome className="w-4 h-4" />
+              <span>Extension</span>
+            </button>
           </nav>
 
           {/* Action Buttons: Pitch Deck & Sample Demos */}
@@ -144,6 +156,15 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <History className="w-3.5 h-3.5" />
             <span>History</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('EXTENSION')}
+            className={`flex items-center space-x-1 px-2.5 py-1 rounded-md ${
+              activeTab === 'EXTENSION' ? 'bg-indigo-600 text-white' : 'text-slate-600'
+            }`}
+          >
+            <Chrome className="w-3.5 h-3.5" />
+            <span>Extension</span>
           </button>
         </div>
       </div>
